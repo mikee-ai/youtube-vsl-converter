@@ -6,6 +6,7 @@ import { z } from "zod";
 import { YoutubeTranscript } from "youtube-transcript";
 import { invokeOpenRouterLLM } from "./openrouter-llm";
 import { createProject, updateProjectTranscript, updateProjectStatus, getProjectById, getUserProjects, createSlides, getProjectSlides, updateProjectSlideCount } from "./db";
+import { generatePPTX } from "./exportService";
 
 export const appRouter = router({
   system: systemRouter,
@@ -92,6 +93,26 @@ export const appRouter = router({
 
         const slides = await getProjectSlides(input.projectId);
         return { project, slides };
+      }),
+
+    // Export project as PPTX
+    exportPPTX: protectedProcedure
+      .input(z.object({ projectId: z.number() }))
+      .mutation(async ({ ctx, input }) => {
+        const project = await getProjectById(input.projectId);
+        if (!project || project.userId !== ctx.user.id) {
+          throw new Error("Project not found");
+        }
+
+        const slides = await getProjectSlides(input.projectId);
+        const buffer = await generatePPTX(slides, project.videoTitle || "VSL Slides");
+        
+        // Convert buffer to base64 for transmission
+        const base64 = buffer.toString('base64');
+        return { 
+          data: base64,
+          filename: `${project.videoTitle || 'vsl-slides'}.pptx`,
+        };
       }),
   }),
 });

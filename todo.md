@@ -5,7 +5,8 @@
 - [x] AI-powered transcript-to-VSL conversion (max 6 words/slide)
 - [x] Slide preview with VSL styling (black bg, neon colors, emojis)
 - [ ] Slide editing interface
-- [ ] Export to presentation format
+- [x] Export to PPTX format
+- [x] Export to HTML format (can be converted to PDF)
 - [x] User authentication and project saving
 - [x] Project history and management
 
