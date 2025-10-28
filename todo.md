@@ -42,3 +42,9 @@
 - [x] Add configurable AI provider (supports any OpenRouter model)
 - [x] Add OpenRouter API key support
 
+
+
+
+## Bugs
+- [x] Fix React hooks order error in Project.tsx (early returns before hooks)
+

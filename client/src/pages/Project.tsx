@@ -12,29 +12,11 @@ export default function Project() {
   const [, setLocation] = useLocation();
   const projectId = params?.id ? parseInt(params.id) : 0;
 
+  // ALL HOOKS MUST BE CALLED BEFORE ANY CONDITIONAL RETURNS
   const { data, isLoading } = trpc.converter.getProject.useQuery(
     { projectId },
     { enabled: !!user && projectId > 0 }
   );
-
-  if (authLoading || isLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-black">
-        <Loader2 className="w-8 h-8 animate-spin text-cyan-400" />
-      </div>
-    );
-  }
-
-  if (!data) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-black text-white">
-        <div className="text-center">
-          <p className="text-xl mb-4">Project not found</p>
-          <Button onClick={() => setLocation("/")}>Go Home</Button>
-        </div>
-      </div>
-    );
-  }
 
   const exportPPTXMutation = trpc.converter.exportPPTX.useMutation({
     onSuccess: (result) => {
@@ -63,6 +45,7 @@ export default function Project() {
     },
   });
 
+  // Handler functions
   const handleExportPPTX = () => {
     exportPPTXMutation.mutate({ projectId });
   };
@@ -123,6 +106,26 @@ export default function Project() {
     
     toast.success("HTML downloaded!");
   };
+
+  // NOW conditional returns are safe (after all hooks)
+  if (authLoading || isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-black">
+        <Loader2 className="w-8 h-8 animate-spin text-cyan-400" />
+      </div>
+    );
+  }
+
+  if (!data) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-black text-white">
+        <div className="text-center">
+          <p className="text-xl mb-4">Project not found</p>
+          <Button onClick={() => setLocation("/")}>Go Home</Button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-black text-white">
