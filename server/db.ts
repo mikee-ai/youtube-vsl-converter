@@ -1,11 +1,10 @@
-import { eq } from "drizzle-orm";
+import { eq, desc } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users } from "../drizzle/schema";
+import { InsertUser, users, projects, slides, InsertProject, InsertSlide } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
 
-// Lazily create the drizzle instance so local tooling can run without a DB.
 export async function getDb() {
   if (!_db && process.env.DATABASE_URL) {
     try {
@@ -89,4 +88,81 @@ export async function getUserByOpenId(openId: string) {
   return result.length > 0 ? result[0] : undefined;
 }
 
-// TODO: add feature queries here as your schema grows.
+// Project queries
+export async function createProject(data: InsertProject) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(projects).values(data);
+  return result[0].insertId;
+}
+
+export async function getProjectById(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.select().from(projects).where(eq(projects.id, id)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function getUserProjects(userId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  return db.select().from(projects).where(eq(projects.userId, userId)).orderBy(desc(projects.createdAt));
+}
+
+export async function updateProjectStatus(id: number, status: "processing" | "completed" | "failed") {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.update(projects).set({ status, updatedAt: new Date() }).where(eq(projects.id, id));
+}
+
+export async function updateProjectTranscript(id: number, transcript: string, videoTitle?: string) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.update(projects).set({ 
+    transcript, 
+    videoTitle: videoTitle || null,
+    updatedAt: new Date() 
+  }).where(eq(projects.id, id));
+}
+
+// Slide queries
+export async function createSlides(slidesData: InsertSlide[]) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.insert(slides).values(slidesData);
+}
+
+export async function getProjectSlides(projectId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  return db.select().from(slides).where(eq(slides.projectId, projectId)).orderBy(slides.slideNumber);
+}
+
+export async function updateSlide(id: number, content: string, emoji?: string) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.update(slides).set({ 
+    content, 
+    emoji: emoji || null,
+    updatedAt: new Date() 
+  }).where(eq(slides.id, id));
+}
+
+export async function updateProjectSlideCount(projectId: number, count: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.update(projects).set({ 
+    slideCount: count,
+    updatedAt: new Date() 
+  }).where(eq(projects.id, projectId));
+}
+
