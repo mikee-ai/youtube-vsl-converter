@@ -33,3 +33,11 @@
 - [ ] Batch processing
 - [ ] Analytics dashboard
 
+
+
+
+## New Features
+- [x] Replace Manus AI with OpenRouter for standalone SaaS
+- [x] Add configurable AI provider (supports any OpenRouter model)
+- [x] Add OpenRouter API key support
+

@@ -4,7 +4,7 @@ import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
 import { z } from "zod";
 import { YoutubeTranscript } from "youtube-transcript";
-import { invokeLLM } from "./_core/llm";
+import { invokeOpenRouterLLM } from "./openrouter-llm";
 import { createProject, updateProjectTranscript, updateProjectStatus, getProjectById, getUserProjects, createSlides, getProjectSlides, updateProjectSlideCount } from "./db";
 
 export const appRouter = router({
@@ -138,36 +138,13 @@ Return a JSON array of slides in this format:
   { "content": "AI builds EVERYTHING", "emoji": "🤖" }
 ]`;
 
-  const response = await invokeLLM({
+  const response = await invokeOpenRouterLLM({
     messages: [
-      { role: "system", content: "You are a VSL expert who creates punchy, meme-worthy slides." },
+      { role: "system", content: "You are a VSL expert who creates punchy, meme-worthy slides. Always respond with valid JSON." },
       { role: "user", content: prompt },
     ],
     response_format: {
-      type: "json_schema",
-      json_schema: {
-        name: "vsl_slides",
-        strict: true,
-        schema: {
-          type: "object",
-          properties: {
-            slides: {
-              type: "array",
-              items: {
-                type: "object",
-                properties: {
-                  content: { type: "string" },
-                  emoji: { type: "string" },
-                },
-                required: ["content", "emoji"],
-                additionalProperties: false,
-              },
-            },
-          },
-          required: ["slides"],
-          additionalProperties: false,
-        },
-      },
+      type: "json_object",
     },
   });
 
